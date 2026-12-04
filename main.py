@@ -27,6 +27,8 @@ not only white space. This entry is 100 characters (102 bytes).
 
 import os
 
+MAX_CHARS = 120
+
 ENTRY = "Sorry I'm late \u2014 my two-year-old declared today a public holiday and stamped my forehead 'APPROVED'."
 
 
@@ -34,11 +36,15 @@ def main() -> None:
     line = ENTRY.strip()
     if not line or line.isspace():
         raise ValueError("entry must not be blank")
-    if len(line) > 120:
-        raise ValueError(f"entry must be 1-120 characters, got {len(line)}")
+    if len(line) > MAX_CHARS:
+        raise ValueError(f"entry must be 1-{MAX_CHARS} characters, got {len(line)}")
     os.makedirs("/output", exist_ok=True)
     with open("/output/entry.txt", "w", encoding="utf-8") as f:
         f.write(line)
+    # Round-trip check: what the grader reads must be exactly this line.
+    with open("/output/entry.txt", encoding="utf-8") as f:
+        if f.read() != line:
+            raise ValueError("written entry does not round-trip")
 
 
 if __name__ == "__main__":
